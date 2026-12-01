@@ -15,9 +15,9 @@ const phase = (n: number, range: readonly [number, number]) => clamp((n - range[
 const ease = (n: number) => n * n * (3 - 2 * n);
 type Asset = { width: number; height: number };
 
-export function getDonationGeometry(w: number, h: number, about: AboutGeometry, readingTravel: number, assets: { trees: readonly Asset[]; grains: Asset }) {
+export function getDonationGeometry(w: number, h: number, about: AboutGeometry, assets: { trees: readonly Asset[]; grains: Asset }) {
   // Tree crowns reach the middle of house5, using the same final world coordinates.
-  const houseMidpoint = about.house.y + about.house.height * .5 + about.finalPan - readingTravel;
+  const houseMidpoint = about.house.y + about.house.height * .5 + about.finalPan;
   const trees = assets.trees.map((asset, index) => {
     const width = Math.max(w * COCOA_TREE_LAYOUT.widthVw, h * COCOA_TREE_LAYOUT.minWidthVh);
     const height = width * asset.height / asset.width;
@@ -27,14 +27,14 @@ export function getDonationGeometry(w: number, h: number, about: AboutGeometry, 
   // CONTROLES EDITABLES
   const grainScale = 1.20;   // Tamaño: 1 = actual; 1.20 = 20% mayor
   const grainOffsetX = 0;    // Posición horizontal: .05 = derecha; -.05 = izquierda
-  const grainOffsetY = -0.1;    // Posición vertical: .05 = abajo; -.05 = arriba
+  const grainBottomMargin = 40; // Keep the irregular lower edge below the viewport.
 
   const width = w * grainScale;
   const height = width * assets.grains.height / assets.grains.width;
 
   // Mantiene la imagen centrada al cambiar su tamaño.
   const x = (w - width) / 2 + w * grainOffsetX;
-  const y = Math.max(h * .50, h - height * .80) + h * grainOffsetY;
+  const y = h + grainBottomMargin - height * .80;
 
   return {
     trees,

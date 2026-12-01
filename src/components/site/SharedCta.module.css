@@ -70,6 +70,10 @@
 }
 
 @media (max-width: 860px) {
+  .centered .content { justify-items: center; text-align: center; }
+  .centered .content h2 { margin-inline: auto; }
+  .centered .body { margin-inline: auto; }
+  .centered .actions { justify-self: center; }
   .content {
     align-items: start;
     grid-template-columns: 1fr;

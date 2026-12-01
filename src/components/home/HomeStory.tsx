@@ -19,7 +19,7 @@ import { getProjectsFrame, getProjectsGeometry, type ProjectsGeometry } from "./
 import { ArgentinaScene } from "./ArgentinaScene";
 import { getArgentinaFrame, getArgentinaWordOpacity } from "./argentinaMotion";
 import { ButtonLink } from "@/components/ui/Button";
-import { getMountainFrame, MOUNTAIN_LAYERS } from "./mountainMotion";
+import { getMountainFrame, getMountainWidths, MOUNTAIN_LAYERS } from "./mountainMotion";
 import { getMissionFrame, getMissionMountainY, MISSION_TIMING } from "./missionMotion";
 import { getVegetationFrame, getVegetationGeometry, getVegetationProgress, VEGETATION_LAYERS, type VegetationGeometry } from "./vegetationMotion";
 import styles from "./HomeStory.module.css";
@@ -112,6 +112,7 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
       let vegetationDistance = 1;
       let vegetationGeometry: VegetationGeometry[] = [];
       let firstMountainHeightVh = 84;
+      let shortLandscape = false;
       let titleRadius = 1;
       let inView = true;
       const update = () => {
@@ -144,7 +145,7 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
           contactScene.dataset.ctaVisible = String(contactFrame.cta > .01);
           if (contactContent) contactContent.inert = contactFrame.photo <= 0;
           if (contactAction) contactAction.inert = contactFrame.cta <= .01;
-          contactScene.style.setProperty("--contact-pan", `${contactFrame.pan}px`);
+          contactScene.style.setProperty("--contact-pan", `${contactFrame.grainPan}px`);
           contactScene.style.setProperty("--contact-content-y", `${-Math.min(contactOverflow, Math.max(0, afterDonation - contactDistance))}px`);
           for (const key of ["photo", "paragraph", "cta", "fruits"] as const) {
             contactScene.style.setProperty(`--contact-${key}`, String(contactFrame[key]));
@@ -177,7 +178,7 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
             cocoaGrains.style.setProperty("--cocoa-rise", `${donationFrame.grainY}px`);
           }
         }
-        const extraPan = (aboutFrame?.extraPan ?? 0) - aboutReadingTravel + (contactFrame?.pan ?? 0);
+        const extraPan = (aboutFrame?.extraPan ?? 0) + (contactFrame?.pan ?? 0);
         if (aboutFrame && aboutScene) {
           aboutScene.dataset.visible = String(aboutFrame.visible);
           const aboutVisible = aboutFrame.title > 0 && (donationFrame?.aboutOpacity ?? 1) > .01;
@@ -267,7 +268,7 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
         const missionProgress = partB?.description
           ? clamp((window.scrollY - top - distance - mountainDistance) / missionDistance)
           : 0;
-        const mountainFrame = partB ? getMountainFrame(mountainProgress, firstMountainHeightVh) : null;
+        const mountainFrame = partB ? getMountainFrame(mountainProgress, firstMountainHeightVh, shortLandscape) : null;
         if (mountainFrame) {
           root.dataset.mountains = String(mountainFrame.visible);
           root.dataset.covered = String(mountainFrame.covered);
@@ -397,7 +398,6 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
           place(projectChurch, projectsGeometry.church);
           if (projectsGeometry.vegetationPath) {
             place(projectVegetation, projectsGeometry.vegetationPath);
-            projectVegetation?.style.setProperty("--vegetation-blend", `${projectsGeometry.vegetationPath.blend}px`);
           }
           if (partE) {
             impactGeometry = getImpactGeometry(stage.clientWidth, stage.clientHeight, projectsGeometry, partE.houses);
@@ -407,7 +407,7 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
               place(aboutHouse, aboutGeometry.house);
               aboutGrains.forEach((grain, i) => place(grain, aboutGeometry!.grains[i]));
               if (partG) {
-                donationGeometry = getDonationGeometry(stage.clientWidth, stage.clientHeight, aboutGeometry, aboutContentOverflow, partG);
+                donationGeometry = getDonationGeometry(stage.clientWidth, stage.clientHeight, aboutGeometry, partG);
                 cocoaTrees.forEach((tree, i) => place(tree, donationGeometry!.trees[i]));
                 place(cocoaGrains, donationGeometry.grains);
                 if (partH) {
@@ -433,9 +433,13 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
         }
         if (partB?.mountains[0]) {
           const first = partB.mountains[0];
-          const layer = MOUNTAIN_LAYERS[0];
-          const width = Math.max(stage.clientWidth * layer.width, stage.clientHeight * layer.minWidthVh);
-          firstMountainHeightVh = width * first.height / first.width / stage.clientHeight * 100;
+          shortLandscape = stage.clientWidth > stage.clientHeight && stage.clientHeight <= 500;
+          const widths = getMountainWidths(stage.clientWidth, stage.clientHeight);
+          mountains.forEach((mountain, i) => {
+            mountain.style.setProperty("--mountain-width", widths[i] + "px");
+            mountain.style.setProperty("--mountain-min-width", "0px");
+          });
+          firstMountainHeightVh = widths[0] * first.height / first.width / stage.clientHeight * 100;
         }
         titleRadius = Math.hypot(title.offsetWidth, title.offsetHeight) + 2;
         crossingClouds.forEach((cloud, index) => {
@@ -565,7 +569,11 @@ export function HomeStory({ locale, content, partB, partC, partC1, partD, partE,
         [...projectTrees, projectWay, projectChurch, projectVegetation].forEach(element => {
           if (!element) return;
           delete element.dataset.visible;
-          ["--asset-x", "--asset-y", "--asset-width", "--tree-rise", "--way-hidden", "--church-rise", "--vegetation-blend"].forEach(property => element.style.removeProperty(property));
+          ["--asset-x", "--asset-y", "--asset-width", "--tree-rise", "--way-hidden", "--church-rise"].forEach(property => element.style.removeProperty(property));
+        });
+        mountains.forEach((mountain, i) => {
+          mountain.style.setProperty("--mountain-width", `${MOUNTAIN_LAYERS[i].width * 100}%`);
+          mountain.style.setProperty("--mountain-min-width", `${MOUNTAIN_LAYERS[i].minWidthVh * 100}svh`);
         });
         vegetation.forEach(element => {
           delete element.dataset.visible;

@@ -28,13 +28,13 @@ const close = (a,b) => assert.ok(Math.abs(a-b)<.001, `${a} != ${b}`);
     assert.ok(meta.hasAlpha);
     if (content.partH.grains.includes(asset)) alpha.push(await sharp(file).extractChannel('alpha').raw().toBuffer());
   }
-  for (const [w,h] of [[1280,720],[1920,1080],[2560,1440],[390,844],[320,568],[844,390],[768,1024]]) {
+  for (const [w,h] of [[2560,1440],[1920,1080],[1440,900],[1194,834],[834,1194],[844,390],[390,803],[320,568],[3440,1440]]) {
     const d=getProjectsGeometry(w,h,content.partD);
     const e=getImpactGeometry(w,h,d,content.partE.houses);
     const f=getAboutGeometry(w,h,d,e,content.partF);
-    const g=getDonationGeometry(w,h,f,0,content.partG);
+    const g=getDonationGeometry(w,h,f,content.partG);
     const geom=getContactGeometry(w,h,g,content.partH.grains);
-    geom.grains.forEach(grain=>close(grain.y,g.grains.y+.8*g.grains.height));
+    geom.grains.forEach((grain,i)=>close(grain.y,g.grains.y+.8*g.grains.height+h*(i===0?-.1:-.08)));
     assert.ok(geom.grains[0].x+geom.grains[0].width+geom.grains[0].entryX<0);
     assert.ok(geom.grains[1].x+geom.grains[1].entryX>w);
     const frames=Array.from({length:201},(_,i)=>getContactFrame(i/200,geom));
@@ -47,9 +47,13 @@ const close = (a,b) => assert.ok(Math.abs(a-b)<.001, `${a} != ${b}`);
     assert.equal(frames[200].photo,1);
     assert.equal(frames[200].fruits,1);
     frames[200].grainX.forEach(x=>close(x,0));
+    close(frames[200].grainPan,geom.finalPan);
+    assert.ok(getContactFrame(.4,geom).grainPan < 0, "Incoming cacao must enter the viewport before the camera moves");
     for(let i=200;i>=0;i--) assert.deepEqual(getContactFrame(i/200,geom),frames[i]);
     for(let i=1;i<=200;i++) {
       assert.ok(frames[i].pan<=frames[i-1].pan);
+      assert.ok(frames[i].grainPan<=frames[i-1].grainPan);
+      if (frames[i].grainX.some(x=>Math.abs(x)>.001)) close(frames[i].pan,0);
       assert.ok(frames[i].grainX[0]>=frames[i-1].grainX[0]);
       assert.ok(frames[i].grainX[1]<=frames[i-1].grainX[1]);
       if(frames[i].cta>0) assert.equal(frames[i].paragraph,1);

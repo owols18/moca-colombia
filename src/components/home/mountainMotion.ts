@@ -26,7 +26,22 @@ const phase = (value: number, range: readonly [number, number]) => clamp((value 
 const ease = (value: number) => value * value * (3 - 2 * value);
 const mix = (start: number, end: number, value: number) => start + (end - start) * value;
 
-export function getMountainFrame(progress: number, firstMountainHeightVh = 84) {
+// Keep each painted base below the viewport while the following layer enters.
+// Width-based sizing preserves each mountain's original aspect ratio.
+export function getMountainWidths(width: number, height: number) {
+  const shortLandscape = width > height && height <= 500;
+  const minimums = [
+    shortLandscape ? MOUNTAIN_LAYERS[0].minWidthVh : 2.70,
+    !shortLandscape && width <= 1440 ? 2.50 : MOUNTAIN_LAYERS[1].minWidthVh,
+    width <= 1440 ? 2.50 : MOUNTAIN_LAYERS[2].minWidthVh,
+    width <= 1194 ? 2.20 : MOUNTAIN_LAYERS[3].minWidthVh,
+    width <= 1194 ? 1.90 : MOUNTAIN_LAYERS[4].minWidthVh,
+    width <= 1194 ? 1.90 : MOUNTAIN_LAYERS[5].minWidthVh,
+  ];
+  return MOUNTAIN_LAYERS.map((layer, i) => Math.max(width * layer.width, height * minimums[i]));
+}
+
+export function getMountainFrame(progress: number, firstMountainHeightVh = 84, shortLandscape = false) {
   const cover = ease(phase(progress, MOUNTAIN_TIMING.cover));
   const pullback = ease(phase(progress, MOUNTAIN_TIMING.pullback));
   const blur = ease(phase(progress, MOUNTAIN_TIMING.blur));
@@ -44,7 +59,7 @@ export function getMountainFrame(progress: number, firstMountainHeightVh = 84) {
       // The first mountain is the camera's starting subject, not another slide.
       yVh: index === 0
         ? mix(closeTop, layer.top * 100, pullback)
-        : mix(112, layer.top * 100, ease(phase(progress, layer.enter)))
+        : mix(112, layer.top * 100, ease(phase(progress, index === 1 && !shortLandscape ? [.19, .38] : layer.enter)))
           + (layer.missionTop - layer.top) * 100 * missionFraming,
       // Blur mountain3 and the landscape behind it; foreground and text stay sharp.
       blur: index <= 2 ? blur * MOUNTAIN_TIMING.blurPixels : 0,

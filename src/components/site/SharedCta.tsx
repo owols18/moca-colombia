@@ -9,11 +9,12 @@ import styles from "./SharedCta.module.css";
 type SharedCtaProps = {
   content: SharedCtaContent;
   locale: Locale;
+  centeredOnSmallScreens?: boolean;
 };
 
-export function SharedCta({ content, locale }: SharedCtaProps) {
+export function SharedCta({ content, locale, centeredOnSmallScreens = false }: SharedCtaProps) {
   return (
-    <section className={styles.section}>
+    <section className={centeredOnSmallScreens ? `${styles.section} ${styles.centered}` : styles.section}>
       <div className={styles.card}>
         <Image
           alt=""

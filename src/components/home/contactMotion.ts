@@ -2,13 +2,13 @@ import type { DonationGeometry } from "./donationMotion";
 
 export const CONTACT_TIMING = {
   exitDonation: [0, .14],
-  camera: [.08, .44],
+  camera: [.40, .66],
   grains: [.08, .40],
-  photo: [.43, .64],
-  title: [.48, .70],
-  paragraph: [.66, .77],
-  cta: [.78, .88],
-  fruits: [.66, .89],
+  photo: [.66, .78],
+  title: [.70, .83],
+  paragraph: [.81, .88],
+  cta: [.90, .96],
+  fruits: [.82, .97],
 } as const;
 export const CONTACT_GRAINS = { overlapPrevious: .20, widthVw: 0.90, minWidthVh: 1.90, finalTopVh: -.12 } as const;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -29,18 +29,22 @@ export function getContactGeometry(w: number, h: number, donation: DonationGeome
       height: width * asset.height / asset.width,
       entryX: i === 0 ? -width - x - 4 : w - x + 4 };
   });
-  return { grains, finalPan: h * CONTACT_GRAINS.finalTopVh - y };
+  return { grains, entryPan: -h * .30, finalPan: h * CONTACT_GRAINS.finalTopVh - y };
 }
 export type ContactGeometry = ReturnType<typeof getContactGeometry>;
 
 export function getContactFrame(progress: number, geometry: ContactGeometry) {
   const enter = ease(phase(progress, CONTACT_TIMING.grains));
   const exit = 1 - ease(phase(progress, CONTACT_TIMING.exitDonation));
+  const camera = ease(phase(progress, CONTACT_TIMING.camera));
   return {
     visible: progress > 0,
     donationOpacity: exit,
     blurFactor: exit,
-    pan: geometry.finalPan * ease(phase(progress, CONTACT_TIMING.camera)),
+    pan: geometry.finalPan * camera,
+    // Bring the incoming piles into view while grain3 and the world stay still.
+    // Then finish their travel with the world, preserving the final contact framing.
+    grainPan: geometry.entryPan * enter + (geometry.finalPan - geometry.entryPan) * camera,
     grainsVisible: progress > CONTACT_TIMING.grains[0],
     grainX: geometry.grains.map(grain => grain.entryX * (1 - enter)),
     photo: ease(phase(progress, CONTACT_TIMING.photo)),

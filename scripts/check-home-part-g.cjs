@@ -23,18 +23,19 @@ const close = (a,b) => assert.ok(Math.abs(a-b) < .001, `${a} != ${b}`);
     assert.equal(metadata.height, asset.height);
     assert.ok(metadata.hasAlpha);
   }
-  for (const [w,h] of [[1280,720],[1920,1080],[2560,1440],[390,844],[320,568],[844,390],[768,1024]]) {
+  for (const [w,h] of [[2560,1440],[1920,1080],[1440,900],[1194,834],[834,1194],[844,390],[390,803],[320,568],[3440,1440]]) {
     const d = getProjectsGeometry(w,h,content.partD);
     const e = getImpactGeometry(w,h,d,content.partE.houses);
     const f = getAboutGeometry(w,h,d,e,content.partF);
-    for (const readingTravel of [0,100,h*.4]) {
-      const g = getDonationGeometry(w,h,f,readingTravel,content.partG);
+    { // The About reading interval moves only text, not these world coordinates.
+      const g = getDonationGeometry(w,h,f,content.partG);
       g.trees.forEach(tree => {
-        close(tree.y, f.house.y + f.house.height*.5 + f.finalPan - readingTravel);
+        close(tree.y, f.house.y + f.house.height*.5 + f.finalPan);
         assert.ok(tree.y + tree.entryY >= h);
       });
-      close(g.grains.width,w);
-      close(g.grains.x,0);
+      assert.ok(g.grains.width >= w);
+      close(g.grains.x + g.grains.width / 2, w / 2);
+      assert.ok(g.grains.y + g.grains.height * .8 >= h + 40 - .001);
       const frames = Array.from({length:201},(_,i)=>getDonationFrame(i/200,g));
       assert.equal(frames[0].visible,false);
       assert.equal(frames[0].aboutOpacity,1);

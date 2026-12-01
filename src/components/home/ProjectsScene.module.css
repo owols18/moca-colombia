@@ -48,7 +48,7 @@
 .scene[data-enhanced] .landscape { display: block; position: absolute; inset: 0; transform: translate3d(0, var(--projects-pan, 0px), 0); }
 .tree, .way, .church { position: absolute; left: var(--asset-x, 0px); top: var(--asset-y, 0px); width: var(--asset-width, 0px); }
 .tree img, .way img, .church img { display: block; width: 100%; height: auto; }
-.pathVegetation { position: absolute; left: var(--asset-x, 0px); top: var(--asset-y, 0px); width: var(--asset-width, 0px); z-index: 0; transform: translate3d(0, var(--church-rise, 110svh), 0); visibility: hidden; mask-image: linear-gradient(to bottom, transparent, #000 var(--vegetation-blend, 14svh)); pointer-events: none; }
+.pathVegetation { position: absolute; left: var(--asset-x, 0px); top: var(--asset-y, 0px); width: var(--asset-width, 0px); z-index: 0; transform: translate3d(0, var(--church-rise, 110svh), 0); visibility: hidden; pointer-events: none; }
 .pathVegetation[data-visible="true"] { visibility: visible; }
 .pathVegetation img { display: block; width: 100%; height: auto; }
 .tree { z-index: 1; transform: translate3d(0, var(--tree-rise, 110svh), 0); visibility: hidden; }

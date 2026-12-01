@@ -6,7 +6,7 @@ export const VEGETATION_MAX_TRAVEL_VH = .35;
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 
 export function getVegetationPinTravel(height: number, opaqueBottom: number) {
-  return height * .28; //clamp(opaqueBottom - height - Math.max(4, VEGETATION_PIN_MARGIN_PX), height * VEGETATION_MAX_TRAVEL_VH);
+  return clamp(opaqueBottom - height - VEGETATION_PIN_MARGIN_PX, height * .28);
 }
 
 export function getVegetationPinFrame(scrollAfterC1: number, projectsDistance: number, travel: number) {

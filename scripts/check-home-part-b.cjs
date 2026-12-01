@@ -12,7 +12,7 @@ const source = fs.readFileSync(path.join(root, 'src/components/home/mountainMoti
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
 const loaded = { exports: {} };
 new Function('exports', 'module', compiled)(loaded.exports, loaded);
-const { getMountainFrame, MOUNTAIN_LAYERS, MOUNTAIN_TIMING } = loaded.exports;
+const { getMountainFrame, getMountainWidths, MOUNTAIN_TIMING } = loaded.exports;
 const content = JSON.parse(fs.readFileSync(path.join(root, 'content/en/home.json'), 'utf8'));
 
 async function main() {
@@ -58,10 +58,9 @@ async function main() {
   const { data, info } = await sharp(path.join(root, 'public', content.partB.mountains[0].src))
     .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (const [w, h] of [[1920, 1080], [2560, 1440], [390, 844], [768, 1024], [3440, 1440], [1920, 400]]) {
-    const layer = MOUNTAIN_LAYERS[0];
-    const width = Math.max(w * layer.width, h * layer.minWidthVh);
+    const width = getMountainWidths(w, h)[0];
     const imageHeight = width * info.height / info.width;
-    const frame = getMountainFrame(.18, imageHeight / h * 100);
+    const frame = getMountainFrame(.18, imageHeight / h * 100, w > h && h <= 500);
     const left = w / 2 - width * frame.cameraScale / 2;
     const top = frame.layers[0].yVh / 100 * h * frame.cameraScale;
     let minimumAlpha = 255;

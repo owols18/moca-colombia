@@ -29,16 +29,24 @@ export function getAboutGeometry(w: number, h: number, projects: ProjectsGeometr
   const height = width * assets.house.height / assets.house.width;
   const x = way.x + way.width * FINAL_HOUSE_ANCHOR.x - width / 2;
   const house = { x, y: way.y + way.height * FINAL_HOUSE_ANCHOR.y - height, width, height, entryX: w + 4 - x };
-  const finalPan = h - (way.y + way.height);
   const grains = assets.grains.map((asset, i) => {
     const width = way.width * (i === 0 ? COCOA_ANCHORS.right.width : COCOA_ANCHORS.left.width);
     const height = width * asset.height / asset.width;
     const x = i === 0 ? way.x + way.width * COCOA_ANCHORS.right.x : -width * COCOA_ANCHORS.left.hiddenFraction;
     const y = way.y + way.height * (i === 0 ? COCOA_ANCHORS.right.y : COCOA_ANCHORS.left.y);
-    // Start below the viewport even at the last camera position.
-    return { x, y, width, height, entryY: Math.max(h * .55, h + 4 - y - finalPan) };
+    return { x, y, width, height };
   });
-  return { house, grains, finalPan, extraPan: finalPan - impact.finalPan, viewportHeight: h };
+  // The irregular cacao edges and the path stay below the reading viewport.
+  const paintedBottom = Math.min(way.y + way.height, ...grains.map(grain => grain.y + grain.height * .80));
+  const finalPan = h + 40 - paintedBottom;
+  return {
+    house,
+    grains: grains.map(grain => ({
+      ...grain,
+      entryY: Math.max(h * .55, h + 4 - grain.y - finalPan),
+    })),
+    finalPan, extraPan: finalPan - impact.finalPan, viewportHeight: h,
+  };
 }
 export type AboutGeometry = ReturnType<typeof getAboutGeometry>;
 

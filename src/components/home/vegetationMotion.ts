@@ -4,7 +4,7 @@ export const VEGETATION_TIMING = {
   front: [.54, .82],
 } as const;
 
-// Desktop visible-width fractions; portrait crops further to keep bases offscreen.
+// Base sizing before the responsive 25% reduction.
 export const VEGETATION_LAYERS = [
   { visibleWidth: .90, top: .25, minHeight: .90, crop: "left", zIndex: 70 },
   { visibleWidth: .75, top: .13, minHeight: .90, crop: "right", zIndex: 80 },
@@ -32,20 +32,25 @@ export function getVegetationGeometry(
   const widths = VEGETATION_LAYERS.map((layer, index) => Math.max(
     viewportWidth / layer.visibleWidth,
     viewportHeight * layer.minHeight * assets[index].width / assets[index].height,
-  ));
+  ) * .75);
   // On ultrawide screens, lift the whole composition to close gaps between slopes.
-  // A shared lift preserves the exact 10svh separation of vegetation1 and 3.
+  // Each lower edge is then clamped below the viewport independently.
   const tallestSide = Math.max(...widths.slice(0, 2).map((width, index) => width * assets[index].height / assets[index].width));
   const lift = Math.max(0, tallestSide - viewportHeight * 1.05) * .65;
   return VEGETATION_LAYERS.map((layer, index) => {
     const width = widths[index];
-    const x = index === 2 ? 0 : layer.crop === "left"
-      ? -Math.min(width, viewportWidth / layer.visibleWidth) * (1 - layer.visibleWidth)
-      : viewportWidth - width * layer.visibleWidth;
+    const x = index === 2 ? -width * .08 : index === 0
+      ? -width * .10
+      : viewportWidth - width * .80;
     // Narrow viewports show a smaller horizontal slice: reduce the rear pair's
     // vertical gap so vegetation2 does not mask almost all of vegetation1.
     const portraitOffset = index === 1 ? .09 * clamp((1 - viewportWidth / viewportHeight) / .5) : 0;
-    const y = viewportHeight * (layer.top + portraitOffset) - lift;
+    // Lower the smaller foliage so its opaque body, not its cut edge, fills the bottom.
+    const imageHeight = width * assets[index].height / assets[index].width;
+    const y = Math.max(
+      viewportHeight * (layer.top + portraitOffset) - lift,
+      viewportHeight * 1.16 - imageHeight * .90,
+    );
     return {
       width, x, y,
       startX: index === 0 ? -width - 2 : index === 1 ? viewportWidth + 2 : x,

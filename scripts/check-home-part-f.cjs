@@ -24,11 +24,12 @@ async function main() {
     assert.equal(meta.width, asset.width);
     assert.equal(meta.height, asset.height);
   }
-  for (const [w, h] of [[1920,1080],[2560,1440],[1280,720],[390,844],[320,568],[768,1024],[844,390],[3440,1440]]) {
+  for (const [w, h] of [[2560,1440],[1920,1080],[1440,900],[1194,834],[834,1194],[844,390],[390,803],[320,568],[3440,1440]]) {
     const d = getProjectsGeometry(w, h, content.partD);
     const e = getImpactGeometry(w, h, d, content.partE.houses);
     const f = getAboutGeometry(w, h, d, e, content.partF);
-    close(d.way.y + d.way.height + f.finalPan, h);
+    assert.ok(d.way.y + d.way.height + f.finalPan >= h + 40 - .001);
+    f.grains.forEach(grain => assert.ok(grain.y + grain.height * .8 + f.finalPan >= h + 40 - .001));
     close(f.house.y + f.house.height, d.way.y + d.way.height * FINAL_HOUSE_ANCHOR.y);
     close(f.house.x + f.house.width / 2, d.way.x + d.way.width * FINAL_HOUSE_ANCHOR.x);
     close(f.grains[1].x, -f.grains[1].width * COCOA_ANCHORS.left.hiddenFraction);

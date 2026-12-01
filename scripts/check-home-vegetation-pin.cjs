@@ -16,7 +16,7 @@ const assets = JSON.parse(fs.readFileSync(path.join(root, 'content/en/home.json'
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-6, `${a} != ${b}`);
 async function main() {
   const raw = await Promise.all(assets.map(a => sharp(path.join(root, 'public', a.src)).ensureAlpha().raw().toBuffer()));
-  for (const [w,h] of [[1280,720],[1920,1080],[2560,1440],[390,844],[320,568],[768,1024],[3440,1440]]) {
+  for (const [w,h] of [[2560,1440],[1920,1080],[1440,900],[1194,834],[834,1194],[844,390],[390,803],[320,568],[3440,1440]]) {
     const geometry = getVegetationGeometry(w,h,assets);
     const alphaAt = (x,y) => {
       let opacity = 0;

@@ -7,7 +7,7 @@ export const PROJECTS_TIMING = {
 } as const;
 
 // D.1 adds 10% to the previous 20% increase. Church inherits this only once.
-export const PROJECTS_SCALE = { trees: 1.30, way: 1.20 * 1.10 } as const;
+export const PROJECTS_SCALE = { trees: 1.05, way: 1.20 * 1.10 } as const;
 // Lower the resting composition without moving vegetation or changing timing.
 export const PROJECTS_REST_OFFSET = .12;
 
@@ -38,7 +38,6 @@ export function getProjectsGeometry(w: number, h: number, assets: { trees: reado
     y: churchY + churchHeight - h * PATH_VEGETATION.overlapVh,
     width: vegetationWidth,
     height: vegetationWidth * assets.vegetationPath.height / assets.vegetationPath.width,
-    blend: h * PATH_VEGETATION.overlapVh,
   } : undefined;
   const widths = portrait ? [.60, .64, .56] : [.24, .30, .25];
   // Left tree, right tree, then the taller rear tree behind the church.

@@ -15,7 +15,7 @@ export function DonationScene({ content, locale }: { content: HomePartGContent; 
       </div>
     </div>
     <div className={styles.content} data-donation-content>
-      <div className={styles.cta} data-donation-cta><SharedCta content={content.cta} locale={locale} /></div>
+      <div className={styles.cta} data-donation-cta><SharedCta content={content.cta} locale={locale} centeredOnSmallScreens /></div>
     </div>
   </div>;
 }
